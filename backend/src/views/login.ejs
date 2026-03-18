@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piknit Login</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/login.css" />
+</head>
+<body>
+
+  <div class="glow"></div>
+
+  <nav>
+    <a href="#" class="logo">piknit</a>
+
+    <ul class="nav-links">
+      <li><a href="/home">Home</a></li>
+      <li><a href="#" class="active" id="nav-login">Login</a></li>
+      <li><a href="#" id="nav-signup">Sign Up</a></li>
+    </ul>
+
+    <button class="scan-btn">Scan a File</button>
+  </nav>
+
+  <div class="auth-container">
+    <div class="slider-bg"></div>
+
+    <div class="side side-info">
+      <div class="info-content login-info">
+        <h2>Don't have an account?</h2>
+        <p>Create your account now to follow people and like publications</p>
+        <button class="outline-btn" id="go-signup">Sign Up</button>
+      </div>
+
+      <div class="info-content signup-info">
+        <h2>Already have an account?</h2>
+        <p>Sign in to access your publications, scanner history, and community</p>
+        <button class="outline-btn" id="go-login-2">Login</button>
+      </div>
+    </div>
+
+    <div class="side side-form">
+      <div class="form-wrap login-form">
+        <h1 class="form-title">Sign In</h1>
+
+        <!-- ADD THIS -->
+        <% if (loginError) { %>
+            <div class="form-error"><%= loginError %></div>
+        <% } %>
+
+        <form action="/login" method="POST">
+            <div class="field">
+            <!-- ADD value attribute -->
+            <input type="text" id="l-user" name="username"
+                    value="<%= old.username || '' %>" placeholder=" " required>
+            <label for="l-user">Username</label>
+            </div>
+
+            <div class="field">
+            <input type="password" id="l-pass" name="password" placeholder=" " required>
+            <label for="l-pass">Password</label>
+            </div>
+
+            <span class="forgot">Forgot your password?</span>
+            <button type="submit" class="submit-btn">Login</button>
+        </form>
+
+        <div class="divider">Or sign in with</div>
+
+        <div class="social-row">
+          <button class="social-btn" type="button">Google</button>
+          <button class="social-btn" type="button">GitHub</button>
+        </div>
+      </div>
+
+      <div class="form-wrap signup-form">
+        <h1 class="form-title">Create Account</h1>
+
+        <!-- ADD THIS -->
+        <% if (signupError) { %>
+            <div class="form-error"><%= signupError %></div>
+        <% } %>
+
+        <form action="/signup" method="POST">
+            <div class="field">
+            <input type="text" id="s-name" name="username"
+                    value="<%= old.username || '' %>" placeholder=" " required>
+            <label for="s-name">Username</label>
+            </div>
+
+            <div class="field">
+            <input type="email" id="s-email" name="email"
+                    value="<%= old.email || '' %>" placeholder=" " required>
+            <label for="s-email">Email</label>
+            </div>
+
+            <div class="field">
+            <input type="password" id="s-pass" name="password" placeholder=" " required>
+            <label for="s-pass">Password</label>
+            </div>
+
+            <div class="field">
+            <input type="password" id="s-confirm" name="confirmPassword" placeholder=" " required>
+            <label for="s-confirm">Confirm Password</label>
+            </div>
+
+            <button type="submit" class="submit-btn" style="margin-top: 8px;">Create Account</button>
+        </form>
+
+        <div class="divider">Or sign up with</div>
+
+        <div class="social-row">
+          <button class="social-btn" type="button">Google</button>
+          <button class="social-btn" type="button">GitHub</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/js/login.js"></script>
+    <% if (typeof activeForm !== 'undefined' && activeForm === 'signup') { %>
+    <script>
+    // Trigger signup panel open on page load if returning from a signup error
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('nav-signup')?.click();
+        // or however your login.js switches panels — call the same function
+    });
+    </script>
+    <% } %>
+</body>
+</html>

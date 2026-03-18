@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>piknit — My Scan History</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/history.css"/>
+<script src="/js/history.js"></script>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="glow-blob" style="width:600px;height:600px;background:#c8591a;top:-200px;right:-150px"></div>
+<div class="glow-blob" style="width:400px;height:400px;background:#7a3610;bottom:-100px;left:-100px;animation-delay:-6s"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a class="nav-logo" href="/home">piknit</a>
+  <div class="nav-links">
+    <a href="/home">Home</a>
+    <a href="/history" class="active">History</a>
+    <a href="/home">Scan</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-user">
+      Signed in as <strong><%= locals.user.username %></strong>
+    </span>
+    <form action="/logout" method="POST" style="display:inline;">
+      <button type="submit" class="btn-secondary" style="padding:8px 14px;font-size:0.68rem">Logout</button>
+    </form>
+  </div>
+</nav>
+
+<!-- ═══ PAGE ═══ -->
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Scan History</h1>
+      <p class="page-header-sub">All files scanned by <strong><%= locals.user.username %></strong></p>
+    </div>
+    <div class="header-actions">
+      <a href="/home" class="btn-primary" style="padding:11px 22px">+ New Scan</a>
+    </div>
+  </div>
+
+  <!-- ─── Stats strip ─── -->
+  <%
+    const total      = scans.length;
+    const clean      = scans.filter(s => (s.piknit_malicious + s.piknit_suspicious) === 0).length;
+    const threats    = scans.filter(s => s.piknit_malicious > 0).length;
+    const suspicious = scans.filter(s => s.piknit_malicious === 0 && s.piknit_suspicious > 0).length;
+  %>
+  <div class="stats-strip">
+    <div class="stat-cell">
+      <span class="stat-label">Total Scans</span>
+      <span class="stat-value c-orange"><%= total %></span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-label">Clean</span>
+      <span class="stat-value c-safe"><%= clean %></span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-label">Threats Found</span>
+      <span class="stat-value c-danger"><%= threats %></span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-label">Suspicious</span>
+      <span class="stat-value c-warn"><%= suspicious %></span>
+    </div>
+  </div>
+
+  <!-- ─── No scans at all ─── -->
+  <% if (scans.length === 0) { %>
+  <div class="first-scan-empty">
+    <div class="empty-icon-lg">◈</div>
+    <h3>No Scans Yet</h3>
+    <p>You haven't scanned any files yet. Upload your first file and the results will appear here.</p>
+    <a href="/home" class="btn-primary" style="margin-top:8px;padding:12px 28px">Scan Your First File</a>
+  </div>
+
+  <% } else { %>
+
+  <!-- ─── Toolbar ─── -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search-input" placeholder="Search by filename or scan ID…" oninput="filterTable()"/>
+    </div>
+    <button class="filter-btn active" data-filter="all"        onclick="setFilter('all',this)">All <span class="filter-count" id="fc-all">(<%= total %>)</span></button>
+    <button class="filter-btn"        data-filter="clean"      onclick="setFilter('clean',this)">Clean <span class="filter-count" id="fc-clean">(<%= clean %>)</span></button>
+    <button class="filter-btn"        data-filter="suspicious" onclick="setFilter('suspicious',this)">Suspicious <span class="filter-count" id="fc-sus">(<%= suspicious %>)</span></button>
+    <button class="filter-btn"        data-filter="danger"     onclick="setFilter('danger',this)">Threats <span class="filter-count" id="fc-danger">(<%= threats %>)</span></button>
+  </div>
+
+  <!-- ─── Table ─── -->
+  <div class="table-wrap">
+    <table class="history-table" id="history-table">
+      <thead>
+        <tr>
+          <th style="width:260px">File</th>
+          <th>Scan ID</th>
+          <th>Verdict</th>
+          <th>Score</th>
+          <th>Engines</th>
+          <th>Scanned</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <% scans.forEach((s, i) => {
+          const fname    = s.original_filename || 'unknown';
+          const ext      = fname.split('.').pop().slice(0, 5);
+          const fsize    = s.size_bytes
+                            ? s.size_bytes > 1048576
+                              ? (s.size_bytes / 1048576).toFixed(1) + ' MB'
+                              : Math.round(s.size_bytes / 1024) + ' KB'
+                            : '—';
+
+          const totalEng = (s.piknit_malicious + s.piknit_suspicious + s.piknit_harmless + s.piknit_undetected) || 0;
+          const flagged  = (s.piknit_malicious + s.piknit_suspicious) || 0;
+          const score    = totalEng ? Math.round((flagged / totalEng) * 100) : 0;
+
+          const verdict  = s.piknit_malicious > 0 ? 'danger'
+                         : s.piknit_suspicious > 0 ? 'suspicious'
+                         : 'clean';
+
+          const dateStr  = new Date(s.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+          const timeStr  = new Date(s.created_at).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+          const fillCls  = score >= 70 ? 'fill-high' : score >= 30 ? 'fill-mid' : 'fill-low';
+          const badgeCls = verdict === 'danger' ? 'badge-danger' : verdict === 'suspicious' ? 'badge-warn' : 'badge-clean';
+          const badgeTxt = verdict === 'danger' ? 'Threat' : verdict === 'suspicious' ? 'Suspicious' : 'Clean';
+        %>
+        <tr
+          data-id="<%= s.id %>"
+          data-verdict="<%= verdict %>"
+          data-fname="<%= fname.toLowerCase() %>"
+          onclick="selectRow(this, '<%= s.id %>')"
+          style="animation-delay:<%= i*0.035 %>s"
+          class="<%= (scan && scan.id === s.id) ? 'selected' : '' %>"
+        >
+          <td>
+            <div class="file-cell">
+              <div class="file-icon"><%= ext %></div>
+              <div>
+                <div class="file-name" title="<%= fname %>"><%= fname %></div>
+                <div class="file-size"><%= fsize %></div>
+              </div>
+            </div>
+          </td>
+          <td class="hash-cell">#<%= s.id %></td>
+          <td><span class="badge <%= badgeCls %>"><%= badgeTxt %></span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar"><div class="score-fill <%= fillCls %>" style="width:<%= score %>%"></div></div>
+              <span class="score-num"><%= score %>/100</span>
+            </div>
+          </td>
+          <td class="engines-cell"><b><%= flagged %></b>/<%= totalEng %> flagged</td>
+          <td class="date-cell"><%= dateStr %> · <%= timeStr %></td>
+          <td><span class="row-arrow">→</span></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <div class="no-results" id="no-results">
+      <div style="font-size:2rem;opacity:0.2;margin-bottom:6px">◈</div>
+      <h3>No Results</h3>
+      <p>No scans match your current search or filter.</p>
+    </div>
+  </div>
+
+  <!-- ─── Pagination ─── -->
+  <div class="pagination">
+    <div class="pg-info" id="pg-info">Showing all <%= scans.length %> scan<%= scans.length !== 1 ? 's' : '' %></div>
+    <div class="pg-btns" id="pg-btns"></div>
+  </div>
+
+  <% } /* end scans.length > 0 */ %>
+
+</div><!-- /page -->
+
+<!-- ═══ DETAIL DRAWER ═══ -->
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-scan-id" id="d-scan-id">—</div>
+      <div class="drawer-title">Scan Detail</div>
+      <div class="drawer-fname" id="d-fname">—</div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body">
+
+    <div>
+      <span class="d-label">Verdict & Score</span>
+      <div class="verdict-block" id="d-verdict-block">
+        <div>
+          <div class="verdict-num" id="d-score">—</div>
+          <div class="verdict-lbl" id="d-verdict-lbl">—</div>
+        </div>
+        <div id="d-badge"></div>
+      </div>
+    </div>
+
+    <div>
+      <span class="d-label">Detected Threats</span>
+      <div id="d-threats"></div>
+    </div>
+
+    <div>
+      <span class="d-label">Engine Results</span>
+      <div class="engine-list" id="d-engines"></div>
+    </div>
+
+    <div>
+      <span class="d-label">File Info</span>
+      <div class="meta-rows" id="d-meta"></div>
+    </div>
+
+  </div>
+  <div class="drawer-footer">
+    <button class="btn-primary" style="flex:1" id="d-report-btn">Download Report</button>
+    <a id="d-detail-link" href="#" class="btn-secondary">Full Page →</a>
+    <button class="btn-secondary btn-danger-outline" id="d-delete-btn">Delete</button>
+  </div>
+</div>
+
+<!-- ═══ SERVER DATA → CLIENT ═══ -->
+<script id="app-data" type="application/json">
+  <%- JSON.stringify({
+    vtApiKey : String(vtApiKey || ''),
+    isReg    : !!(locals.user)
+  }) %>
+</script>
+
+</body>
+</html>

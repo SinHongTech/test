@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Piknit Malware Scanner</title>
+  <link rel="stylesheet" href="/css/output.css">
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <div class="max-w-4xl mx-auto px-6 py-10">
+    <div class="bg-white shadow-lg rounded-2xl p-8">
+      <h1 class="text-3xl font-bold text-slate-900 mb-3">Piknit Malware Scanner</h1>
+
+      <p class="mb-8 text-sm text-slate-600">
+        <span class="font-semibold text-slate-800">DB:</span>
+        <%= db_ok ? "Connected ✅" : "Not connected ❌" %>
+      </p>
+      <a href="/login" class="text-blue-600 hover:text-blue-800">Login Page</a>
+      <div class="space-y-8">
+        <section class="border border-slate-200 rounded-xl p-5">
+          <h2 class="text-xl font-semibold mb-4">Create Scan Test</h2>
+          <form method="POST" action="/scans" id="scanForm">
+            <button
+              type="submit"
+              class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition">
+              Create Scan
+            </button>
+          </form>
+        </section>
+
+        <section class="border border-slate-200 rounded-xl p-5">
+          <h2 class="text-xl font-semibold mb-4">Redirection Test</h2>
+          <a
+            href="/login"
+            class="inline-block bg-slate-800 text-white px-5 py-2.5 rounded-lg hover:bg-slate-900 transition">
+            Click Me
+          </a>
+        </section>
+
+        <section class="border border-slate-200 rounded-xl p-5">
+          <h2 class="text-xl font-semibold mb-4">Add User Test</h2>
+          <form method="POST" action="/users/add" id="usernameForm" class="space-y-4">
+            <div>
+              <label for="username" class="block text-sm font-medium mb-1">Username</label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                required
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div>
+              <label for="email" class="block text-sm font-medium mb-1">Email</label>
+              <input
+                type="text"
+                id="email"
+                name="email"
+                required
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <button
+              type="submit"
+              class="bg-emerald-600 text-white px-5 py-2.5 rounded-lg hover:bg-emerald-700 transition">
+              Add User
+            </button>
+          </form>
+        </section>
+
+        <section class="border border-slate-200 rounded-xl p-5">
+          <h2 class="text-xl font-semibold mb-4">Recent Scans</h2>
+          <ul class="space-y-3">
+            <% scans.forEach(s => { %>
+              <li class="bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+                <span class="font-semibold">#<%= s.id %></span>
+                <span class="text-slate-600">— <%= s.status %> — <%= s.created_at %></span>
+              </li>
+            <% }) %>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+
+</html>

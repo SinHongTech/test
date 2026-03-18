@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Piknit — Scanning…</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/result.css"/>
+</head>
+<body>
+
+  <div class="grid-bg"></div>
+  <div class="glow-blob" style="width:550px;height:550px;background:#c96b1b;top:-90px;right:-90px;"></div>
+  <div class="glow-blob" style="width:360px;height:360px;background:#833d13;bottom:10%;left:-70px;animation-delay:-4s;"></div>
+
+  <nav>
+    <a href="/home" class="logo">piknit</a>
+    <div class="nav-links">
+        <a href="/home">Home</a>
+        <a href="/login">Login</a>
+        <a href="/signup">Sign up</a>
+    </div>
+    <a href="/home" class="nav-cta">Scan Another</a>
+  </nav>
+
+  <!-- ── WAITING SCREEN ── -->
+  <div id="wait-screen" class="wait-screen">
+    <div class="wait-icon">
+      <div class="scan-beam"></div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(201,107,27,0.6)" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+    </div>
+    <div>
+      <div class="wait-title">Scanning your file…</div>
+      <div class="wait-file" id="wait-filename">Please wait while we analyse it.</div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span class="pd"></span><span id="prog-lbl">Uploading to VirusTotal…</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="prog-steps">
+        <div class="pstep" id="ps1"><div class="pdot"></div>Uploading file securely</div>
+        <div class="pstep" id="ps2"><div class="pdot"></div>Running 70+ antivirus engines</div>
+        <div class="pstep" id="ps3"><div class="pdot"></div>Building scan report</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ERROR SCREEN (shown if something goes wrong) ── -->
+  <div id="err-screen" class="err-screen" style="display:none;">
+    <div style="font-size:2rem;">⚠️</div>
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;">Scan failed</div>
+    <div id="err-msg" style="font-size:.7rem;color:var(--cr2);max-width:380px;line-height:1.8;"></div>
+    <a href="/" class="btn-p" style="margin-top:.5rem;">Try again</a>
+  </div>
+
+  <!-- ── RESULTS DASHBOARD ── -->
+  <div id="dash">
+    <div class="topbar">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--or)" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <div class="tb-name" id="tb-name"></div>
+      <div class="tb-meta" id="tb-meta"></div>
+      <a href="/" class="back-btn">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Scan another
+      </a>
+    </div>
+
+    <div class="main-grid">
+      <div class="sidebar">
+        <div class="verdict-panel">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(201,107,27,0.1)" stroke-width="9"/>
+              <circle id="g-arc" cx="55" cy="55" r="44" fill="none" stroke="#3ecf6a" stroke-width="9"
+                stroke-linecap="round" stroke-dasharray="0 276.5"
+                style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray .9s ease,stroke .4s;"/>
+            </svg>
+            <div class="gauge-inner">
+              <div class="gauge-num" id="g-num">0/0</div>
+              <div class="gauge-lbl">flagged</div>
+            </div>
+          </div>
+          <div class="verdict-name" id="v-name">—</div>
+          <div class="verdict-desc" id="v-desc">—</div>
+        </div>
+
+        <div class="sb-sec">
+          <div class="sb-title">Detection breakdown</div>
+          <div class="bar-row"><span class="bar-lbl" style="color:#ff8080;">Malicious</span><div class="bar-track"><div class="bar-fill" id="bfm" style="background:#ff5c5c"></div></div><span class="bar-ct" id="bcm">0</span></div>
+          <div class="bar-row"><span class="bar-lbl" style="color:#ffb347;">Suspicious</span><div class="bar-track"><div class="bar-fill" id="bfs" style="background:#ffb347"></div></div><span class="bar-ct" id="bcs">0</span></div>
+          <div class="bar-row"><span class="bar-lbl" style="color:#3ecf6a;">Harmless</span><div class="bar-track"><div class="bar-fill" id="bfh" style="background:#3ecf6a"></div></div><span class="bar-ct" id="bch">0</span></div>
+          <div class="bar-row"><span class="bar-lbl" style="color:var(--cr2);">Undetected</span><div class="bar-track"><div class="bar-fill" id="bfu" style="background:rgba(245,222,186,0.2)"></div></div><span class="bar-ct" id="bcu">0</span></div>
+        </div>
+
+        <div class="sb-sec">
+          <div class="sb-title">File info</div>
+          <div class="sb-row"><span class="sb-k">Name</span><span class="sb-v" id="si-name">—</span></div>
+          <div class="sb-row"><span class="sb-k">Type</span><span class="sb-v" id="si-type">—</span></div>
+          <div class="sb-row"><span class="sb-k">Size</span><span class="sb-v" id="si-size">—</span></div>
+          <div class="sb-row"><span class="sb-k">First seen</span><span class="sb-v" id="si-first">—</span></div>
+          <div class="sb-row"><span class="sb-k">Submitted</span><span class="sb-v" id="si-times">—</span></div>
+        </div>
+
+        <div class="sb-sec">
+          <div class="sb-title">Threat tags</div>
+          <div id="tags-out" style="padding-top:.15rem;"></div>
+        </div>
+
+        <div class="vt-strip">
+          <span style="font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;opacity:.4;">VirusTotal</span>
+          <a href="#" id="vt-lnk" target="_blank" style="font-size:.58rem;">View full report →</a>
+        </div>
+      </div>
+
+      <div class="panels">
+        <div class="stat-strip">
+          <div class="stat-cell"><div class="stat-n" style="color:#ff5c5c" id="sn-m">0</div><div class="stat-l">Malicious</div></div>
+          <div class="stat-cell"><div class="stat-n" style="color:#ffb347" id="sn-s">0</div><div class="stat-l">Suspicious</div></div>
+          <div class="stat-cell"><div class="stat-n" style="color:#3ecf6a" id="sn-h">0</div><div class="stat-l">Harmless</div></div>
+          <div class="stat-cell"><div class="stat-n" style="color:var(--cr2)" id="sn-u">0</div><div class="stat-l">Undetected</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="ph"><span class="pt">Cryptographic hashes</span></div>
+          <div class="hash-list" id="hash-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="ph"><span class="pt">Behavior &amp; threat classification</span></div>
+          <div class="beh-grid" id="beh-grid"></div>
+        </div>
+
+        <div class="panel" style="padding:0;">
+          <div class="ph" style="padding:1rem 1.2rem .85rem;">
+            <span class="pt">Antivirus engine results</span>
+            <span id="eng-count" style="font-size:.55rem;color:var(--cr2);"></span>
+          </div>
+
+          <div id="guest-lock" style="display:none;">
+            <div class="locked-wrap" style="margin:0 1.2rem 1.2rem;border-top:1px solid var(--bd);">
+              <div class="lock-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(245,222,186,0.45)" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:.45rem;">Register to see per-engine detail</div>
+              <p style="font-size:.65rem;color:var(--cr2);line-height:1.85;max-width:360px;margin:0 auto 1.2rem;">Which of the 70+ engines flagged your file, the exact threat name, engine version, and database update date. Free to register.</p>
+              <a href="/signup" class="btn-p">Create free account</a>
+              <a href="/login" class="btn-s">Log in</a>
+            </div>
+          </div>
+
+          <div id="reg-tbl" style="display:none;padding:0 1.2rem 1.2rem;">
+            <div class="ftabs" id="ftabs">
+              <button class="ftab active" data-f="all">All<span class="ct" id="ct-a">0</span></button>
+              <button class="ftab" data-f="malicious" style="color:#ff8080">Malicious<span class="ct" id="ct-m">0</span></button>
+              <button class="ftab" data-f="suspicious" style="color:#ffb347">Suspicious<span class="ct" id="ct-s">0</span></button>
+              <button class="ftab" data-f="clean">Clean<span class="ct" id="ct-h">0</span></button>
+              <button class="ftab" data-f="undetected">Undetected<span class="ct" id="ct-u">0</span></button>
+            </div>
+            <div class="eng-outer">
+              <div class="tscroll">
+                <table class="eng-tbl">
+                  <colgroup><col style="width:22%"><col style="width:30%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup>
+                  <thead><tr><th>Engine</th><th>Detection</th><th>Category</th><th>Version</th><th>Updated</th></tr></thead>
+                  <tbody id="eng-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <footer>
+    <div class="copy">© 2025 Piknit. A team web-development project.</div>
+    <div class="vt-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Powered by VirusTotal API
+    </div>
+  </footer>
+<script id="app-data" type="application/json">
+<%- JSON.stringify({
+  vtApiKey   : String(vtApiKey   || ''),
+  isReg      : !!(user),
+  analysisId : String(analysisId || ''),
+  fileName   : String(fileName   || ''),
+  fileSize   : Number(fileSize   || 0)
+}) %>
+</script>
+<script>
+        const $ = id => document.getElementById(id);  // ← ADD THIS FIRST
+
+    const VT_BASE     = 'https://www.virustotal.com/api/v3';  // ← THIS IS ALSO MISSING
+    const _data       = JSON.parse(document.getElementById('app-data').textContent);
+    const VT_KEY      = _data.vtApiKey;
+    const IS_REG      = _data.isReg;
+    const ANALYSIS_ID = _data.analysisId;
+    const FILE_NAME   = _data.fileName;
+    const FILE_SIZE   = _data.fileSize;
+
+    $('wait-filename').textContent = FILE_NAME ? `Analysing: ${FILE_NAME}` : 'Please wait while we analyse your file.';
+
+    let allRows = [];
+
+    /* ── START POLLING ──────────────────────────────────────────── */
+    if (!ANALYSIS_ID || ANALYSIS_ID === '') {
+    showError('No analysis ID received. Please go back and try again.');
+    } else {
+    setP(10, 'Connected to VirusTotal…');
+    setS('ps1', 'done');
+    setS('ps2', 'active');
+    pollAndRender(ANALYSIS_ID);
+    }
+
+  async function pollAndRender(id) {
+    try {
+      const report = await pollDone(id);
+      setP(88, 'Building report…');
+      setS('ps2', 'done'); setS('ps3', 'active');
+
+      const sha = report.meta?.file_info?.sha256;
+      let fm = {};
+      if (sha) {
+        try {
+          const r = await vtFetch(`${VT_BASE}/files/${sha}`);
+          fm = r.data?.attributes || {};
+        } catch (_) {}
+      }
+
+      setP(100, 'Complete');
+      setS('ps3', 'done');
+      await sleep(400);
+
+      renderDash({ report, fm });
+
+    } catch (e) {
+      showError(e.message);
+    }
+  }
+
+async function pollDone(id, max = 40) {
+  if (id.length === 64) {
+    const d = await vtFetch(`${VT_BASE}/files/${id}`);
+    const attrs = d.data?.attributes || {};
+    return {
+      attributes: {
+        stats  : attrs.last_analysis_stats || {},
+        results: attrs.last_analysis_results || {},
+      },
+      meta: { file_info: { sha256: id } }
+    };
+  }
+
+  for (let i = 0; i < max; i++) {
+    const delay = i < 6 ? 2000 : 5000;  // ← fast first, then slow
+    await sleep(i === 0 ? 800 : delay);
+
+    const d = await vtFetch(`${VT_BASE}/analyses/${id}`);
+    const st = d.data?.attributes?.status;
+    const pct = 10 + Math.min(72, Math.round((i / max) * 72));
+    setP(pct, `Scanning (${st || 'queued'})…`);
+
+    if (st === 'completed') return d.data;
+  }
+  throw new Error('Scan timed out — please try again.');
+}
+
+  async function vtFetch(url, opts = {}) {
+    const r = await fetch(url, { ...opts, headers: { 'x-apikey': VT_KEY, ...(opts.headers || {}) } });
+    if (!r.ok) throw new Error(`VirusTotal ${r.status}: ${r.statusText}`);
+    return r.json();
+  }
+
+  /* ── RENDER DASHBOARD ─────────────────────────────────────── */
+  function renderDash({ report, fm }) {
+    const at = report?.attributes || {}, st = at.stats || {}, res = at.results || {};
+    const mal = st.malicious || 0, sus = st.suspicious || 0, harm = st.harmless || 0, und = st.undetected || 0;
+    const total = mal + sus + harm + und, flagged = mal + sus;
+
+    document.title = `Piknit — ${FILE_NAME || 'Scan Result'}`;
+    $('tb-name').textContent = FILE_NAME || '—';
+    $('tb-meta').textContent = `${fmtB(FILE_SIZE)} · ${new Date().toLocaleString()}`;
+
+    const circ = 2 * Math.PI * 44;
+    const arc  = total ? (flagged / total) * circ : 0;
+    $('g-arc').setAttribute('stroke-dasharray', `${arc.toFixed(1)} ${(circ - arc).toFixed(1)}`);
+    $('g-arc').setAttribute('stroke', mal > 0 ? '#ff5c5c' : sus > 0 ? '#ffb347' : '#3ecf6a');
+    $('g-num').textContent = `${flagged}/${total}`;
+
+    let vname, vdesc, vcol;
+    if (mal > 0)      { vname = 'Malicious';       vdesc = `${mal} engine${mal > 1 ? 's' : ''} confirmed a threat. Do not open this file.`; vcol = '#ff5c5c'; }
+    else if (sus > 0) { vname = 'Suspicious';      vdesc = `${sus} engine${sus > 1 ? 's' : ''} flagged suspicious behaviour.`;              vcol = '#ffb347'; }
+    else              { vname = 'No threats found'; vdesc = `All ${total} engines reported this file as safe.`;                              vcol = '#3ecf6a'; }
+    $('v-name').textContent = vname; $('v-name').style.color = vcol;
+    $('v-desc').textContent = vdesc;
+
+    function bar(fId, cId, n) { $(fId).style.width = total ? (n / total * 100).toFixed(1) + '%' : '0%'; $(cId).textContent = n; }
+    bar('bfm','bcm',mal); bar('bfs','bcs',sus); bar('bfh','bch',harm); bar('bfu','bcu',und);
+
+    $('si-name').textContent  = fm?.names?.[0] || FILE_NAME || '—';
+    $('si-type').textContent  = fm?.type_description || fm?.magic || '—';
+    $('si-size').textContent  = fm?.size ? fmtB(fm.size) : fmtB(FILE_SIZE);
+    $('si-first').textContent = fm?.first_submission_date ? new Date(fm.first_submission_date * 1000).toLocaleDateString() : '—';
+    $('si-times').textContent = fm?.times_submitted || '1';
+
+    const popC = fm?.popular_threat_classification;
+    const rawTags = [...(fm?.tags || [])];
+    if (popC?.suggested_threat_label) rawTags.unshift(popC.suggested_threat_label);
+    $('tags-out').innerHTML = rawTags.length
+      ? rawTags.slice(0, 8).map(t => `<span class="tag ${mal > 0 ? 't-mal' : sus > 0 ? 't-sus' : 't-ok'}">${esc(t)}</span>`).join('')
+      : `<span class="tag t-ok">clean</span>`;
+
+    const sha256 = fm?.sha256 || report?.meta?.file_info?.sha256;
+    if (sha256) $('vt-lnk').href = `https://www.virustotal.com/gui/file/${sha256}`;
+
+    $('sn-m').textContent = mal; $('sn-s').textContent = sus; $('sn-h').textContent = harm; $('sn-u').textContent = und;
+
+    const sha1 = fm?.sha1 || '—', md5 = fm?.md5 || '—';
+    $('hash-list').innerHTML = [['SHA-256', sha256 || '—'], ['SHA-1', sha1], ['MD5', md5]].map(([k, v]) => `
+      <div class="hash-item">
+        <div class="h-key">${k}</div>
+        <div class="h-val">${esc(v)}</div>
+        <button class="copy-btn" onclick="doCopy('${esc(v).replace(/'/g,"\\x27")}')">copy</button>
+      </div>`).join('');
+
+    const cats  = (popC?.popular_threat_category || []).slice(0,4).map(c => `<span class="tag t-mal">${esc(c.value)}</span>`).join('') || `<span class="tag t-ok">none</span>`;
+    const names = (popC?.popular_threat_name     || []).slice(0,6).map(n => `<span class="tag t-sus">${esc(n.value)}</span>`).join('') || `<span class="tag t-ok">none</span>`;
+    const ftags = (fm?.tags || []).slice(0,8).map(t => `<span class="tag t-inf">${esc(t)}</span>`).join('') || `<span class="tag t-ok">none</span>`;
+    $('beh-grid').innerHTML = `
+      <div class="beh-cell"><div class="beh-k">Threat category</div><div>${cats}</div></div>
+      <div class="beh-cell"><div class="beh-k">Threat names</div><div>${names}</div></div>
+      <div class="beh-cell"><div class="beh-k">File tags</div><div>${ftags}</div></div>
+      <div class="beh-cell"><div class="beh-k">File extension</div><div style="font-size:.68rem;color:var(--cr);">${esc(fm?.type_extension || '—')}</div></div>`;
+
+    allRows = Object.entries(res).map(([eng, d]) => ({ eng, cat: d.category, result: d.result, ver: d.engine_version || '—', upd: d.engine_update || '—' }));
+    const cm = allRows.filter(r => r.cat === 'malicious').length;
+    const cs = allRows.filter(r => r.cat === 'suspicious').length;
+    const ch = allRows.filter(r => r.cat === 'harmless').length;
+    const cu = allRows.filter(r => r.cat === 'undetected' || r.cat === 'type-unsupported').length;
+    $('ct-a').textContent = allRows.length; $('ct-m').textContent = cm;
+    $('ct-s').textContent = cs; $('ct-h').textContent = ch; $('ct-u').textContent = cu;
+    $('eng-count').textContent = `${allRows.length} engines`;
+    drawTable('all');
+
+    $('guest-lock').style.display = IS_REG ? 'none'  : 'block';
+    $('reg-tbl').style.display    = IS_REG ? 'block' : 'none';
+
+    $('wait-screen').style.display = 'none';
+    $('dash').style.display = 'block';
+    window.scrollTo({ top: 0 });
+
+    saveScanToDB({ report, fm });
+  }
+    async function saveScanToDB({ report, fm }) {
+    if (!IS_REG) return; // guests don't save
+
+    const at = report?.attributes || {}, st = at.stats || {};
+    const sha256 = fm?.sha256 || report?.meta?.file_info?.sha256 || '';
+    const md5    = fm?.md5 || '';
+
+    try {
+      await fetch('/scans', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({
+          original_filename  : FILE_NAME,
+          stored_filename    : FILE_NAME,
+          stored_path        : '',
+          mime_type          : fm?.type_description || '',
+          size_bytes         : FILE_SIZE,
+          sha256,
+          md5,
+          piknit_analysis_id : ANALYSIS_ID,
+          piknit_status      : 'completed',
+          piknit_malicious   : st.malicious   || 0,
+          piknit_suspicious  : st.suspicious  || 0,
+          piknit_harmless    : st.harmless    || 0,
+          piknit_undetected  : st.undetected  || 0,
+          piknit_timeout     : st.timeout     || 0,
+          piknit_failure     : st.failure     || 0,
+          piknit_raw_json    : JSON.stringify(at.results || {})
+        })
+      });
+      console.log('✅ Scan saved to DB');
+    } catch (e) {
+      console.warn('Could not save scan:', e.message);
+    }
+  }
+  function drawTable(f) {
+    const rows = f === 'all' ? allRows : allRows.filter(r => {
+      if (f === 'clean')      return r.cat === 'harmless';
+      if (f === 'undetected') return r.cat === 'undetected' || r.cat === 'type-unsupported';
+      return r.cat === f;
+    });
+    if (!rows.length) {
+      $('eng-body').innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--cr2);padding:1.4rem;font-size:.64rem;">No engines in this category</td></tr>`;
+      return;
+    }
+    $('eng-body').innerHTML = rows.map(r => {
+      const bc = r.cat === 'malicious' ? 'rb-mal' : r.cat === 'suspicious' ? 'rb-sus' : r.cat === 'harmless' ? 'rb-ok' : 'rb-und';
+      return `<tr>
+        <td style="color:var(--cr);font-weight:500;" title="${esc(r.eng)}">${esc(r.eng)}</td>
+        <td style="color:var(--cr2);" title="${esc(r.result||'')}">${r.result ? esc(r.result) : '—'}</td>
+        <td><span class="rb ${bc}">${r.cat}</span></td>
+        <td style="color:var(--cr2);">${esc(r.ver)}</td>
+        <td style="color:var(--cr2);">${fmtUpd(r.upd)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  $('ftabs').addEventListener('click', e => {
+    const t = e.target.closest('.ftab'); if (!t) return;
+    document.querySelectorAll('.ftab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active'); drawTable(t.dataset.f);
+  });
+
+  function showError(msg) {
+    $('wait-screen').style.display = 'none';
+    $('err-msg').textContent = msg;
+    $('err-screen').style.display = 'flex';
+  }
+
+  /* ── HELPERS ──────────────────────────────────────────────── */
+  function setP(pct, txt) { $('prog-fill').style.width = pct + '%'; $('prog-lbl').textContent = txt; }
+  function setS(id, cls)  { const e = $(id); if (!e) return; e.classList.remove('active','done'); if (cls) e.classList.add(cls); }
+  function sleep(ms)      { return new Promise(r => setTimeout(r, ms)); }
+  function fmtB(b)        { if (!b) return '—'; b = +b; return b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(1) + ' KB' : (b/1048576).toFixed(2) + ' MB'; }
+  function fmtUpd(s)      { if (!s || s === '—') return '—'; return s.length === 8 ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : s; }
+  function esc(s)         { if (!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function doCopy(t)      { navigator.clipboard?.writeText(t).then(() => { const tk = $('toast'); tk.classList.add('on'); setTimeout(() => tk.classList.remove('on'), 1800); }); }
+</script>
+</body>
+</html>

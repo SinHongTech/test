@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Piknit — File Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/home.css"/>
+</head>
+<body>
+
+  <div class="grid-bg"></div>
+  <div class="glow-blob" style="width:600px;height:600px;background:#c96b1b;top:-100px;right:-100px;"></div>
+  <div class="glow-blob" style="width:400px;height:400px;background:#833d13;bottom:10%;left:-80px;animation-delay:-4s;"></div>
+
+    <nav>
+    <a href="/home" class="logo">piknit</a>
+    <div class="nav-links">
+        <a href="/home" class="active">Home</a>
+
+        <% if (locals.user) { %>
+            <a href="/history">History</a>
+            <span class="nav-welcome">Welcome, <%= locals.user.username %>!</span>
+            <form action="/logout" method="POST" style="display:inline;">
+            <button type="submit" class="nav-logout-btn">Logout</button>
+            </form>
+        <% } else { %>
+            <a href="/login">Login</a>
+            <a href="/login?form=signup" id="nav-signup-link">Sign Up</a>
+        <% } %>
+        </div>
+    <input type="file" id="file-input" style="display:none;">
+    <a href="#" class="nav-cta" onclick="document.getElementById('file-input').click(); return false;">Scan a File</a>
+    </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-label" id="hero-label">Piknit File Scanner</div>
+    <h1 id="hero-h1">
+      We make files<br>
+      <span class="accent">safe to open.</span>
+    </h1>
+    <p class="hero-sub" id="hero-sub">
+      Piknit is a lightweight, no-nonsense file virus scanner powered by the VirusTotal API.
+      Upload any file, get instant multi-engine threat analysis, and know exactly what you're opening.
+    </p>
+    <div class="hero-badge" id="hero-badge">
+      <span class="pulse-dot"></span>
+      Powered by VirusTotal — 70+ antivirus engines
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Stats -->
+  <section class="section" style="padding-top:4rem;padding-bottom:4rem;">
+    <div class="stats-row reveal">
+      <div class="stat-item"><span class="stat-num">70+</span><span class="stat-label">Antivirus Engines</span></div>
+      <div class="stat-item"><span class="stat-num">3s</span><span class="stat-label">Avg. Scan Time</span></div>
+      <div class="stat-item"><span class="stat-num">100%</span><span class="stat-label">Free to Use</span></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Mission -->
+  <section class="section">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3rem;">
+      <span class="section-label reveal">Our Mission</span>
+      <span class="section-number reveal">01 / 04</span>
+    </div>
+    <p class="big-quote reveal">
+      "Security shouldn't require a cybersecurity degree. Piknit gives everyone the power to verify files before they cause damage."
+    </p>
+    <div class="two-col" style="margin-top:4rem;">
+      <div class="reveal">
+        <p style="font-size:0.88rem;line-height:2;color:rgba(245,222,186,0.5);">
+          Every day, millions of people receive files they can't fully trust — attachments, downloads, shared documents.
+          Most lack the tools or expertise to verify them. Piknit bridges that gap.
+        </p>
+        <p style="font-size:0.88rem;line-height:2;color:rgba(245,222,186,0.5);margin-top:1.2rem;">
+          Built as a team web-development project, Piknit channels the power of VirusTotal's massive threat-intelligence
+          network into a clean, distraction-free interface. No bloat. No subscriptions. Just answers.
+        </p>
+      </div>
+      <div class="scan-visual reveal">
+        <div class="scan-line"></div>
+        <div class="scan-file-icon">📄</div>
+        <div class="scan-status"><span class="pulse-dot"></span> SCANNING...</div>
+        <div class="scan-text">PIKNIT — FILE ANALYSIS ENGINE v1.0</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- How it works -->
+  <section class="section">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3rem;">
+      <span class="section-label reveal">How It Works</span>
+      <span class="section-number reveal">02 / 04</span>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h3>Upload Your File</h3>
+            <p>Drag and drop or select any file from your device. Piknit accepts all common formats — executables, documents, archives, scripts, and more.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h3>VirusTotal Analysis</h3>
+            <p>Your file is securely submitted to the VirusTotal API, which runs it through 70+ leading antivirus and malware-detection engines simultaneously.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h3>Instant Report</h3>
+            <p>Results are returned in seconds — a clear breakdown of which engines flagged the file, what threat category was detected, and an overall verdict.</p>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="code-block">
+          <div class="code-header">
+            <div class="dot" style="background:#ff5f57;"></div>
+            <div class="dot" style="background:#febc2e;"></div>
+            <div class="dot" style="background:#28c840;"></div>
+            <span style="font-size:0.7rem;color:rgba(245,222,186,0.3);margin-left:0.5rem;">piknit_scan.js</span>
+          </div>
+<span class="comment">// Upload file to VirusTotal via Piknit</span>
+<span class="key">const</span> <span class="val">response</span> = <span class="key">await</span> fetch(<span class="str">'/api/scan'</span>, {
+  <span class="key">method</span>: <span class="str">'POST'</span>,
+  <span class="key">body</span>: formData,
+});
+<span class="key">const</span> { <span class="val">scan_id</span> } = <span class="key">await</span> response.json();
+<span class="key">const</span> <span class="val">report</span> = <span class="key">await</span> piknit.getReport(<span class="val">scan_id</span>);
+console.log(report.stats);
+<span class="comment">// → { malicious: 0, suspicious: 0,</span>
+<span class="comment">//     harmless: 68, undetected: 4 }</span>
+        </div>
+        <p style="font-size:0.75rem;color:rgba(245,222,186,0.3);margin-top:1rem;letter-spacing:0.05em;">
+          Built on VirusTotal Public API v3 — fully documented and open source.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Features -->
+  <section class="section">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3rem;">
+      <span class="section-label reveal">Core Features</span>
+      <span class="section-number reveal">03 / 04</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:rgba(201,107,27,0.1);">
+      <div class="feature-card reveal"><span class="card-icon">🛡️</span><div class="card-title">Multi-Engine Scanning</div><div class="card-desc">70+ antivirus engines via VirusTotal for coverage across Kaspersky, BitDefender, ESET and more.</div></div>
+      <div class="feature-card reveal"><span class="card-icon">⚡</span><div class="card-title">Instant Results</div><div class="card-desc">Cached results returned immediately for known files. New files analyzed within seconds.</div></div>
+      <div class="feature-card reveal"><span class="card-icon">🔒</span><div class="card-title">Privacy First</div><div class="card-desc">Files transmitted over HTTPS. We store no file content — only metadata for your report.</div></div>
+      <div class="feature-card reveal"><span class="card-icon">📊</span><div class="card-title">Detailed Reports</div><div class="card-desc">Detection verdicts, threat categories, engine names, and file metadata in a clean layout.</div></div>
+      <div class="feature-card reveal"><span class="card-icon">🌐</span><div class="card-title">No Installation</div><div class="card-desc">100% browser-based. No plugins, no downloads. Works on any modern browser.</div></div>
+      <div class="feature-card reveal"><span class="card-icon">🧬</span><div class="card-title">All File Types</div><div class="card-desc">Supports .exe, .dll, .pdf, .docx, .zip, .rar, .sh, .ps1, and more.</div></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- The Team -->
+  <section class="section">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3rem;">
+      <span class="section-label reveal">The Builders</span>
+      <span class="section-number reveal">04 / 04</span>
+    </div>
+    <!-- Duplicate these cards and fill in real names/bios per team member -->
+    <div class="founder-card reveal">
+      <div class="founder-avatar">P</div>
+      <div>
+        <div class="founder-name">Piknit Developer</div>
+        <div class="founder-role">Creator &amp; Web Developer</div>
+        <div class="founder-bio">Built Piknit out of genuine frustration with bloated security tools. The goal: take VirusTotal's powerful API and wrap it in the cleanest, fastest interface possible.</div>
+        <div style="margin-top:1.2rem;display:flex;gap:1rem;">
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:#c96b1b;text-decoration:none;text-transform:uppercase;">GitHub →</a>
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:rgba(245,222,186,0.35);text-decoration:none;text-transform:uppercase;">Portfolio →</a>
+        </div>
+      </div>
+    </div>
+    <div class="founder-card reveal">
+      <div class="founder-avatar">P</div>
+      <div>
+        <div class="founder-name">Piknit Developer</div>
+        <div class="founder-role">Creator &amp; Web Developer</div>
+        <div class="founder-bio">Built Piknit out of genuine frustration with bloated security tools. The goal: take VirusTotal's powerful API and wrap it in the cleanest, fastest interface possible.</div>
+        <div style="margin-top:1.2rem;display:flex;gap:1rem;">
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:#c96b1b;text-decoration:none;text-transform:uppercase;">GitHub →</a>
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:rgba(245,222,186,0.35);text-decoration:none;text-transform:uppercase;">Portfolio →</a>
+        </div>
+      </div>
+    </div>
+    <div class="founder-card reveal">
+      <div class="founder-avatar">P</div>
+      <div>
+        <div class="founder-name">Piknit Developer</div>
+        <div class="founder-role">Creator &amp; Web Developer</div>
+        <div class="founder-bio">Built Piknit out of genuine frustration with bloated security tools. The goal: take VirusTotal's powerful API and wrap it in the cleanest, fastest interface possible.</div>
+        <div style="margin-top:1.2rem;display:flex;gap:1rem;">
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:#c96b1b;text-decoration:none;text-transform:uppercase;">GitHub →</a>
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:rgba(245,222,186,0.35);text-decoration:none;text-transform:uppercase;">Portfolio →</a>
+        </div>
+      </div>
+    </div>
+    <div class="founder-card reveal">
+      <div class="founder-avatar">P</div>
+      <div>
+        <div class="founder-name">Piknit Developer</div>
+        <div class="founder-role">Creator &amp; Web Developer</div>
+        <div class="founder-bio">Built Piknit out of genuine frustration with bloated security tools. The goal: take VirusTotal's powerful API and wrap it in the cleanest, fastest interface possible.</div>
+        <div style="margin-top:1.2rem;display:flex;gap:1rem;">
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:#c96b1b;text-decoration:none;text-transform:uppercase;">GitHub →</a>
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:rgba(245,222,186,0.35);text-decoration:none;text-transform:uppercase;">Portfolio →</a>
+        </div>
+      </div>
+    </div>
+    <div class="founder-card reveal">
+      <div class="founder-avatar">P</div>
+      <div>
+        <div class="founder-name">Piknit Developer</div>
+        <div class="founder-role">Creator &amp; Web Developer</div>
+        <div class="founder-bio">Built Piknit out of genuine frustration with bloated security tools. The goal: take VirusTotal's powerful API and wrap it in the cleanest, fastest interface possible.</div>
+        <div style="margin-top:1.2rem;display:flex;gap:1rem;">
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:#c96b1b;text-decoration:none;text-transform:uppercase;">GitHub →</a>
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:rgba(245,222,186,0.35);text-decoration:none;text-transform:uppercase;">Portfolio →</a>
+        </div>
+      </div>
+    </div>
+    <div class="founder-card reveal">
+      <div class="founder-avatar">P</div>
+      <div>
+        <div class="founder-name">Piknit Developer</div>
+        <div class="founder-role">Creator &amp; Web Developer</div>
+        <div class="founder-bio">Built Piknit out of genuine frustration with bloated security tools. The goal: take VirusTotal's powerful API and wrap it in the cleanest, fastest interface possible.</div>
+        <div style="margin-top:1.2rem;display:flex;gap:1rem;">
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:#c96b1b;text-decoration:none;text-transform:uppercase;">GitHub →</a>
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:rgba(245,222,186,0.35);text-decoration:none;text-transform:uppercase;">Portfolio →</a>
+        </div>
+      </div>
+    </div>
+    <div class="founder-card reveal">
+      <div class="founder-avatar">P</div>
+      <div>
+        <div class="founder-name">Piknit Developer</div>
+        <div class="founder-role">Creator &amp; Web Developer</div>
+        <div class="founder-bio">Built Piknit out of genuine frustration with bloated security tools. The goal: take VirusTotal's powerful API and wrap it in the cleanest, fastest interface possible.</div>
+        <div style="margin-top:1.2rem;display:flex;gap:1rem;">
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:#c96b1b;text-decoration:none;text-transform:uppercase;">GitHub →</a>
+          <a href="#" style="font-size:0.72rem;letter-spacing:0.1em;color:rgba(245,222,186,0.35);text-decoration:none;text-transform:uppercase;">Portfolio →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CTA -->
+  <section class="cta-section" id="Scan-file">
+    <div style="font-size:0.7rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(201,107,27,0.6);margin-bottom:1.5rem;" class="reveal">Ready to scan?</div>
+    <h2 class="cta-title reveal">Drop your file.<br>Get your answer.</h2>
+    <p class="cta-sub reveal">Free, fast, and powered by 70+ antivirus engines. Piknit takes seconds to tell you what could take hours to find out the hard way.</p>
+    <div class="reveal" style="margin-top:1.5rem;">
+      <a href="#" class="btn-primary" onclick="document.getElementById('file-input').click(); return false;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Scan a File Now
+      </a>
+      <a href="/home" class="btn-secondary">Learn More</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="copy">© 2025 Piknit. A team web-development project.</div>
+    <div class="vt-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Powered by VirusTotal API
+    </div>
+  </footer>
+
+  <script>
+    /* When user picks a file, store it in sessionStorage and go to /result */
+    document.getElementById('file-input').addEventListener('change', function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      /* Store file metadata so result page knows the name/size while it scans */
+      sessionStorage.setItem('piknit_filename', file.name);
+      sessionStorage.setItem('piknit_filesize', file.size);
+
+      /* Use a hidden form to POST the file directly to /result */
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/result';
+      form.enctype = 'multipart/form-data';
+      form.style.display = 'none';
+
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.name = 'file';
+
+      /* Transfer the file to the new input via DataTransfer */
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+
+      form.appendChild(input);
+      document.body.appendChild(form);
+      form.submit();
+    });
+
+    /* Hero entrance */
+    window.addEventListener('DOMContentLoaded', () => {
+      const ids = ['hero-label','hero-h1','hero-sub','hero-badge'];
+      const delays = [100, 300, 550, 750];
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+          el.style.transform  = 'translateY(0)';
+          el.style.opacity    = '1';
+        }, delays[i]);
+      });
+    });
+
+    /* Scroll reveal */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
